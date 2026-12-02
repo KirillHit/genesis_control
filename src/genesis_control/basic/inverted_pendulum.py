@@ -86,7 +86,8 @@ class InvertedPendulum(GenesisVecEnv):
             )
             self._scene.build(n_envs=self.num_envs, env_spacing=env_spacing)
 
-    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+        """Read the current positions and velocities."""
         position = self._pendulum.get_qpos(self._position_indices, envs_idx=env_ids)
         velocity = self._pendulum.get_dofs_velocity(self._velocity_indices, envs_idx=env_ids)
         return torch.cat((position, velocity), dim=-1)
@@ -118,7 +119,7 @@ class InvertedPendulum(GenesisVecEnv):
         self._pendulum.set_dofs_velocity(
             noise[:, 2:].contiguous(), self._velocity_indices, envs_idx=env_ids
         )
-        return GenesisResetResult(self._observe(env_ids), {})
+        return GenesisResetResult(self.observe(env_ids), {})
 
     def step(self, actions: torch.Tensor) -> GenesisStepResult:
         """Clip actions to the motor range and advance the simulation by one step."""
@@ -136,7 +137,7 @@ class InvertedPendulum(GenesisVecEnv):
         self._pendulum.control_dofs_force(force, self._slider_dofs)
         self._scene.step(update_visualizer=self.render_mode == "human")
 
-        observation = self._observe()
+        observation = self.observe()
         terminated = ~torch.isfinite(observation).all(dim=1) | (
             observation[:, 1].abs() > self.termination_angle
         )
