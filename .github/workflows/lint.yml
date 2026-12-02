@@ -1,0 +1,34 @@
+name: Lint
+
+on:
+  push:
+    paths:
+      - "**/*.py"
+      - ".github/workflows/lint.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+  pull_request:
+    paths:
+      - "**/*.py"
+      - ".github/workflows/lint.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v9.0.0
+        with:
+          enable-cache: true
+
+      - name: Ruff lint check
+        run: uv run --locked --only-dev ruff check .
+
+      - name: Ruff format check
+        run: uv run --locked --only-dev ruff format --check .

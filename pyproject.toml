@@ -14,3 +14,22 @@ dependencies = [
     "genesis-world>=1.5,<2",
     "torch",
 ]
+
+[dependency-groups]
+dev = ["ruff>=0.17.2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D203",
+    "D213",
+    "COM812",
+    "CPY001",
+    "EM101",
+    "EM102",
+    "TRY003",
+]
