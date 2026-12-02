@@ -1,0 +1,16 @@
+[build-system]
+requires = ["uv_build>=0.11.30,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "genesis-control"
+version = "0.1.0"
+description = "GPU-accelerated reinforcement learning environments built on Genesis World"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "genesis-world>=1.5,<2",
+    "torch",
+]
