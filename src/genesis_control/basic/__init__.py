@@ -1,5 +1,6 @@
 """Ports of the Gymnasium MuJoCo benchmarks."""
 
-from .inverted_pendulum import InvertedPendulum
+from genesis_control.basic.inverted_double_pendulum import InvertedDoublePendulum
+from genesis_control.basic.inverted_pendulum import InvertedPendulum
 
-__all__ = ["InvertedPendulum"]
+__all__ = ["InvertedDoublePendulum", "InvertedPendulum"]

@@ -1,12 +1,16 @@
 """Batched Genesis port of Gymnasium MuJoCo's InvertedPendulum-v5."""
 
-import math
-from importlib.resources import as_file, files
 from typing import Literal
 
 import genesis as gs
 import torch
 
+from genesis_control.basic.helpers.prepare_inputs import (
+    prepare_actions,
+    prepare_env_ids,
+    validate_options,
+)
+from genesis_control.basic.helpers.scene import build_scene, reset_rigid_state
 from genesis_control.genesis_env import (
     GenesisResetResult,
     GenesisStepResult,
@@ -30,6 +34,7 @@ class InvertedPendulum(GenesisVecEnv):
     dt = 0.04
     substeps = 2
     termination_angle = 0.2
+    motor_gear = 100.0
 
     def __init__(
         self,
@@ -41,55 +46,32 @@ class InvertedPendulum(GenesisVecEnv):
         env_spacing: tuple[float, float] = (2.2, 2.0),
     ) -> None:
         """Build a Genesis scene for the batch after the caller initializes Genesis."""
-        if num_envs < 1:
-            raise ValueError("num_envs must be positive")
-        if max_episode_steps < 1:
-            raise ValueError("max_episode_steps must be positive")
-        if not math.isfinite(reset_noise_scale) or reset_noise_scale < 0:
-            raise ValueError("reset_noise_scale must be finite and nonnegative")
-        if render_mode not in (None, "human"):
-            raise ValueError(f"Unsupported render mode: {render_mode!r}. Expected None or 'human'.")
-
+        validate_options(num_envs, max_episode_steps, reset_noise_scale, render_mode)
         self.num_envs = num_envs
         self.render_mode = render_mode
         self.reset_noise_scale = reset_noise_scale
         self.max_episode_steps = max_episode_steps
-        self._build_scene(env_spacing)
-
-        slider = self._pendulum.get_joint("slider")
-        hinge = self._pendulum.get_joint("hinge")
-        self._slider_dofs = slider.dofs_idx_local
-        self._position_indices = slider.qs_idx_local + hinge.qs_idx_local
-        self._velocity_indices = slider.dofs_idx_local + hinge.dofs_idx_local
+        self._scene, self._entity = build_scene(
+            self,
+            "inverted_pendulum.xml",
+            env_spacing,
+            dt=self.dt,
+            substeps=self.substeps,
+            collision=False,
+        )
         self.device = self._scene.sim.steps.device
         self.observation_spec = GenesisTensorSpec((self.observation_dim,), gs.tc_float)
+        self._motor_dofs = self._entity.get_joint("slider").dofs_idx_local
         self.action_spec = GenesisTensorSpec(
             (self.action_dim,), gs.tc_float, self.action_low, self.action_high
         )
         self._generator = torch.Generator(device=self.device)
         self._generator.seed()
 
-    def _build_scene(self, env_spacing: tuple[float, float]) -> None:
-        self._scene = gs.Scene(
-            sim_options=gs.options.SimOptions(dt=self.dt, substeps=self.substeps),
-            rigid_options=gs.options.RigidOptions(
-                enable_collision=False,
-                enable_mujoco_compatibility=True,
-                integrator=gs.integrator.implicitfast,
-            ),
-            show_viewer=self.render_mode == "human",
-        )
-        asset = files("genesis_control.basic").joinpath("assets", "inverted_pendulum.xml")
-        with as_file(asset) as path:
-            self._pendulum = self._scene.add_entity(
-                gs.morphs.MJCF(file=str(path), default_armature=None)
-            )
-            self._scene.build(n_envs=self.num_envs, env_spacing=env_spacing)
-
     def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read the current positions and velocities."""
-        position = self._pendulum.get_qpos(self._position_indices, envs_idx=env_ids)
-        velocity = self._pendulum.get_dofs_velocity(self._velocity_indices, envs_idx=env_ids)
+        position = self._entity.get_qpos(envs_idx=env_ids)
+        velocity = self._entity.get_dofs_velocity(envs_idx=env_ids)
         return torch.cat((position, velocity), dim=-1)
 
     def reset(
@@ -99,10 +81,7 @@ class InvertedPendulum(GenesisVecEnv):
 
         Pass unique batch indices in a one-dimensional tensor. A seed restarts the reset RNG.
         """
-        if env_ids is not None:
-            if env_ids.ndim != 1 or env_ids.dtype not in (torch.int32, torch.int64):
-                raise ValueError("env_ids must be a one-dimensional integer tensor")
-            env_ids = env_ids.to(device=self.device, dtype=gs.tc_int)
+        env_ids = prepare_env_ids(self, env_ids, dtype=gs.tc_int)
 
         if seed is not None:
             self._generator.manual_seed(seed)
@@ -112,29 +91,17 @@ class InvertedPendulum(GenesisVecEnv):
         if count == 0:
             return GenesisResetResult(torch.empty(shape, dtype=dtype, device=self.device), {})
 
-        self._scene.reset(envs_idx=env_ids)
         noise = torch.rand(shape, dtype=dtype, device=self.device, generator=self._generator)
         noise = (2 * noise - 1) * self.reset_noise_scale
-        self._pendulum.set_qpos(noise[:, :2].contiguous(), self._position_indices, envs_idx=env_ids)
-        self._pendulum.set_dofs_velocity(
-            noise[:, 2:].contiguous(), self._velocity_indices, envs_idx=env_ids
-        )
-        return GenesisResetResult(self.observe(env_ids), {})
+        position, velocity = noise[:, :2].contiguous(), noise[:, 2:].contiguous()
+        reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
+        return GenesisResetResult(noise, {})
 
     def step(self, actions: torch.Tensor) -> GenesisStepResult:
         """Clip actions to the motor range and advance the simulation by one step."""
-        shape = (self.num_envs, *self.action_spec.shape)
-        if actions.shape != shape:
-            raise ValueError(f"actions must have shape {shape}")
-        if actions.device != self.device or not actions.is_floating_point():
-            raise ValueError("actions must be floating-point tensors on the simulation device")
-
-        # The MJCF's slide motor has gear 100. Genesis force control accepts newtons.
-        command = (
-            actions.detach().to(self.action_spec.dtype).clamp(self.action_low, self.action_high)
-        )
-        force = command * 100.0
-        self._pendulum.control_dofs_force(force, self._slider_dofs)
+        actions = prepare_actions(self, actions)
+        force = actions.clamp(self.action_low, self.action_high) * self.motor_gear
+        self._entity.control_dofs_force(force, self._motor_dofs)
         self._scene.step(update_visualizer=self.render_mode == "human")
 
         observation = self.observe()

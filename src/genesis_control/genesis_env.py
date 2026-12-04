@@ -51,7 +51,11 @@ class GenesisVecEnv(ABC):
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:
-        """Reset the full batch or the environments selected by `env_ids`."""
+        """Reset the full batch or the environments selected by `env_ids`.
+
+        Pass unique indices in `[0, num_envs)` in a one-dimensional integer
+        tensor, ordered as they should appear in the result.
+        """
 
     @abstractmethod
     def step(self, actions: torch.Tensor) -> GenesisStepResult:

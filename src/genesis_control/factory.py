@@ -1,9 +1,12 @@
 """Create built-in environments by ID."""
 
-from .basic import InvertedPendulum
-from .genesis_env import GenesisVecEnv
+from genesis_control import basic
+from genesis_control.genesis_env import GenesisVecEnv
 
-ENVIRONMENTS: dict[str, type[GenesisVecEnv]] = {"InvertedPendulum-v5": InvertedPendulum}
+ENVIRONMENTS: dict[str, type[GenesisVecEnv]] = {
+    "InvertedDoublePendulum-v5": basic.InvertedDoublePendulum,
+    "InvertedPendulum-v5": basic.InvertedPendulum,
+}
 
 
 def make(env_id: str, **kwargs: object) -> GenesisVecEnv:
