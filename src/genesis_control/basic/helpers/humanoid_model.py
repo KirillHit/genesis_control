@@ -1,5 +1,7 @@
 """Model and observation code shared by the two Humanoid tasks."""
 
+from math import radians
+
 import genesis as gs
 import torch
 from genesis.constants import link_ref_frame
@@ -64,6 +66,13 @@ class HumanoidModel:
         self._knee_qpos = [joint.qs_idx_local[0] for joint in knees]
         self._hip_dofs = [joint.dofs_idx_local[0] for joint in hips]
         self._knee_dofs = [joint.dofs_idx_local[0] for joint in knees]
+
+    def initialize_pose(self) -> torch.Tensor:
+        """Set both knees within their limits and return the reset pose."""
+        position = self._entity.get_qpos()
+        position[:, self._knee_qpos] = radians(-5.0)
+        self._entity.set_qpos(position)
+        return position[0].clone()
 
     def control(self, actions: torch.Tensor) -> torch.Tensor:
         """Limit the command and apply actuator forces in MJCF motor order."""

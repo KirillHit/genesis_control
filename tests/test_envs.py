@@ -2,22 +2,11 @@
 
 from collections.abc import Iterator
 
-import genesis as gs
 import pytest
 import torch
 
 from genesis_control import GenesisVecEnv, make
 from genesis_control.factory import ENVIRONMENTS
-
-
-@pytest.fixture(scope="session")
-def _genesis_cpu() -> Iterator[None]:
-    """Start Genesis once for the suite."""
-    gs.init(backend=gs.cpu)
-    try:
-        yield
-    finally:
-        gs.destroy()
 
 
 @pytest.fixture(params=tuple(ENVIRONMENTS))

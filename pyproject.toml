@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.17.2"]
+dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
 
 [tool.ruff]
 line-length = 100

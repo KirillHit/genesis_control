@@ -29,6 +29,9 @@ class Ant(GenesisVecEnv):
     dt = 0.01 * substeps
     healthy_z_range = (0.2, 1.0)
 
+    # Reset pose specified by the init_qpos field in ant.xml.
+    initial_qpos = (0.0, 0.0, 0.55, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0, -1.0, 0.0, 1.0)
+
     action_low = -1.0
     action_high = 1.0
 
@@ -81,7 +84,10 @@ class Ant(GenesisVecEnv):
         self.action_spec = GenesisTensorSpec(
             (len(motors),), gs.tc_float, self.action_low, self.action_high
         )
-        self._initial_position = self._entity.get_qpos(envs_idx=(0,))[0]
+        self._initial_position = torch.tensor(
+            self.initial_qpos, dtype=gs.tc_float, device=self.device
+        )
+        self._entity.set_qpos(self._initial_position.repeat(self.num_envs, 1))
         self._generator = torch.Generator(device=self.device)
         self._generator.seed()
         self._body_indices = [link.idx for link in self._entity.links[1:]]

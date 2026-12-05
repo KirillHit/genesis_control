@@ -49,12 +49,13 @@ class HumanoidStandup(GenesisVecEnv):
             env_spacing,
             dt=self.dt,
             substeps=self.substeps,
+            enable_neutral_collision=True,
         )
         self.device = self._scene.sim.steps.device
         self.observation_spec = GenesisTensorSpec((self.observation_dim,), gs.tc_float)
         self._model = HumanoidModel(self._scene, self._entity)
         self.action_spec = self._model.action_spec
-        self._initial_position = self._entity.get_qpos(envs_idx=(0,))[0]
+        self._initial_position = self._model.initialize_pose()
         self._generator = torch.Generator(device=self.device)
         self._generator.seed()
 
