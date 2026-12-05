@@ -4,6 +4,7 @@ from genesis_control import basic
 from genesis_control.genesis_env import GenesisVecEnv
 
 ENVIRONMENTS: dict[str, type[GenesisVecEnv]] = {
+    "Ant-v5": basic.Ant,
     "InvertedDoublePendulum-v5": basic.InvertedDoublePendulum,
     "InvertedPendulum-v5": basic.InvertedPendulum,
 }
