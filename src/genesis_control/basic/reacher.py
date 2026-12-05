@@ -94,7 +94,7 @@ class Reacher(GenesisVecEnv):
         velocity[:, 2:] = 0
         return position, velocity
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read joint angles, target, joint velocities, and fingertip displacement."""
         return self._observation(*self._state(env_ids), self._displacement(env_ids))
 
@@ -117,7 +117,7 @@ class Reacher(GenesisVecEnv):
             )
         position, velocity = self._reset_state(count)
         reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
-        return GenesisResetResult(self.observe(env_ids), {})
+        return GenesisResetResult(self._observe(env_ids), {})
 
     def _displacement(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         return self._tip.get_pos(env_ids) - self._target.get_pos(env_ids)

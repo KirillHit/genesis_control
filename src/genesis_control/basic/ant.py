@@ -120,7 +120,7 @@ class Ant(GenesisVecEnv):
             "distance_from_origin": torch.linalg.vector_norm(position[:, :2], dim=-1),
         }
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read robot state and the clipped external contact wrench per body."""
         position, velocity = self._state(env_ids)
         wrench = self._contact_wrench if env_ids is None else self._contact_wrench[env_ids]
@@ -149,7 +149,7 @@ class Ant(GenesisVecEnv):
             self._contact_wrench.zero_()
         else:
             self._contact_wrench[env_ids] = 0
-        return GenesisResetResult(self.observe(env_ids), self._position_info(position))
+        return GenesisResetResult(self._observe(env_ids), self._position_info(position))
 
     def _observation(
         self, position: torch.Tensor, velocity: torch.Tensor, clipped_wrench: torch.Tensor

@@ -99,10 +99,6 @@ class HalfCheetah(GenesisVecEnv):
     def _position_info(self, position: torch.Tensor) -> dict[str, torch.Tensor]:
         return {"x_position": position[:, 0]}
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Read joint state with the global position omitted."""
-        return self._observation(*self._state(env_ids))
-
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:

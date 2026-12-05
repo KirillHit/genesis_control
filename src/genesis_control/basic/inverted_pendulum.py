@@ -68,7 +68,7 @@ class InvertedPendulum(GenesisVecEnv):
         self._generator = torch.Generator(device=self.device)
         self._generator.seed()
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read the current positions and velocities."""
         position = self._entity.get_qpos(envs_idx=env_ids)
         velocity = self._entity.get_dofs_velocity(envs_idx=env_ids)
@@ -104,7 +104,7 @@ class InvertedPendulum(GenesisVecEnv):
         self._entity.control_dofs_force(force, self._motor_dofs)
         self._scene.step(update_visualizer=self.render_mode == "human")
 
-        observation = self.observe()
+        observation = self._observe()
         terminated = ~torch.isfinite(observation).all(dim=1) | (
             observation[:, 1].abs() > self.termination_angle
         )

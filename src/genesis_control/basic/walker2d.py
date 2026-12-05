@@ -98,10 +98,6 @@ class Walker2d(GenesisVecEnv):
             "z_distance_from_origin": position[:, 1] - self._initial_position[1],
         }
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Read joint state with the global position omitted."""
-        return self._observation(*self._state(env_ids))
-
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:

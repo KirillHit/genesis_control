@@ -108,7 +108,7 @@ class Pusher(GenesisVecEnv):
         velocity[:, -4:] = 0
         return position, velocity
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read arm state and the positions of gripper, object, and goal."""
         links = self._entity.get_links_pos(self._task_links, envs_idx=env_ids)
         return self._observation(*self._state(env_ids), links)
@@ -132,7 +132,7 @@ class Pusher(GenesisVecEnv):
             )
         position, velocity = self._reset_state(count)
         reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
-        return GenesisResetResult(self.observe(env_ids), {})
+        return GenesisResetResult(self._observe(env_ids), {})
 
     def _observation(
         self, position: torch.Tensor, velocity: torch.Tensor, links: torch.Tensor

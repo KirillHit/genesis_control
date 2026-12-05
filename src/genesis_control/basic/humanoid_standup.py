@@ -83,7 +83,7 @@ class HumanoidStandup(GenesisVecEnv):
             **self._model.tendon_info(position, velocity),
         }
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
         """Read state, spatial inertia, spatial velocity, and forces."""
         position, velocity = self._state(env_ids)
         centers = self._model.centers(env_ids)
@@ -110,7 +110,7 @@ class HumanoidStandup(GenesisVecEnv):
         position, velocity = self._reset_state(count)
         reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
         self._model.reset_forces(env_ids)
-        return GenesisResetResult(self.observe(env_ids), self._state_info(position, velocity))
+        return GenesisResetResult(self._observe(env_ids), self._state_info(position, velocity))
 
     def step(self, actions: torch.Tensor) -> GenesisStepResult:
         """Advance the humanoid and reward lifting its torso."""

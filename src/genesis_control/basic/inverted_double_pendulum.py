@@ -73,12 +73,6 @@ class InvertedDoublePendulum(GenesisVecEnv):
             (self.num_envs, 1), dtype=gs.tc_float, device=self.device
         )
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Read cart position, joint angle encodings, velocities, and slider constraint force."""
-        position = self._entity.get_qpos(envs_idx=env_ids)
-        velocity = self._entity.get_dofs_velocity(envs_idx=env_ids)
-        return self._observation(position, velocity, env_ids)
-
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:

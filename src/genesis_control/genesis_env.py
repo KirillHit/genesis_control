@@ -44,10 +44,6 @@ class GenesisVecEnv(ABC):
     action_spec: GenesisTensorSpec
 
     @abstractmethod
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Read current observations for the full batch or the selected environments."""
-
-    @abstractmethod
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:

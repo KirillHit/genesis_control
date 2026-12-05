@@ -124,10 +124,6 @@ class Swimmer(GenesisVecEnv):
             "distance_from_origin": torch.linalg.vector_norm(position[:, :2], dim=-1),
         }
 
-    def observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
-        """Read joint state with the global position omitted."""
-        return self._observation(*self._state(env_ids))
-
     def reset(
         self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
     ) -> GenesisResetResult:
