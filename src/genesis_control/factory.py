@@ -1,4 +1,4 @@
-"""Create built-in environments by ID."""
+"""Register and create environments by ID."""
 
 from genesis_control import basic
 from genesis_control.genesis_env import GenesisVecEnv
@@ -18,8 +18,15 @@ ENVIRONMENTS: dict[str, type[GenesisVecEnv]] = {
 }
 
 
+def register(env_id: str, env_class: type[GenesisVecEnv]) -> None:
+    """Register an environment class under an unused ID."""
+    if env_id in ENVIRONMENTS:
+        raise ValueError(f"Environment {env_id!r} is already registered")
+    ENVIRONMENTS[env_id] = env_class
+
+
 def make(env_id: str, **kwargs: object) -> GenesisVecEnv:
-    """Create a built-in environment by ID."""
+    """Create a registered environment by ID."""
     try:
         env_class = ENVIRONMENTS[env_id]
     except KeyError:
