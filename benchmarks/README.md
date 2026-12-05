@@ -1,0 +1,18 @@
+# Benchmarks
+
+This directory contains benchmarks for Genesis Control environments.
+
+## Environment throughput
+
+Measures environment transitions per second at
+batch sizes of 1, 32, 128, 256, 512, 1024, 2024, and 4096. It compares Genesis
+on GPU with MuJoCo on CPU across all registered environments and Isaac Lab
+(Newton) on GPU for Ant, Humanoid, and Cartpole. Isaac Lab uses the matching
+Genesis physics timestep, substep count, and episode time limit. GPU runs report the highest
+sampled VRAM usage across the whole device, including other processes.
+
+```bash
+uv run --group isaac -m benchmarks.throughput
+```
+
+The report is written to `results/throughput.md`.

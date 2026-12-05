@@ -17,6 +17,24 @@ dependencies = [
 
 [dependency-groups]
 dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
+isaac = [
+    "isaaclab==3.0.0rc1; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.11.0; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.dependency-groups.isaac]
+requires-python = ">=3.12,<3.13"
+
+[tool.uv.sources]
+isaaclab = { index = "nvidia" }
+
+[[tool.uv.index]]
+name = "nvidia"
+url = "https://pypi.nvidia.com/"
+explicit = true
 
 [tool.ruff]
 line-length = 100
