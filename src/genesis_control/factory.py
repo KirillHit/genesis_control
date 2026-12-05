@@ -13,6 +13,7 @@ ENVIRONMENTS: dict[str, type[GenesisVecEnv]] = {
     "InvertedPendulum-v5": basic.InvertedPendulum,
     "Pusher-v5": basic.Pusher,
     "Reacher-v5": basic.Reacher,
+    "Swimmer-v5": basic.Swimmer,
     "Walker2d-v5": basic.Walker2d,
 }
 
