@@ -8,6 +8,7 @@ from genesis_control.basic.humanoid_standup import HumanoidStandup
 from genesis_control.basic.inverted_double_pendulum import InvertedDoublePendulum
 from genesis_control.basic.inverted_pendulum import InvertedPendulum
 from genesis_control.basic.pusher import Pusher
+from genesis_control.basic.reacher import Reacher
 from genesis_control.basic.walker2d import Walker2d
 
 __all__ = [
@@ -19,5 +20,6 @@ __all__ = [
     "InvertedDoublePendulum",
     "InvertedPendulum",
     "Pusher",
+    "Reacher",
     "Walker2d",
 ]
