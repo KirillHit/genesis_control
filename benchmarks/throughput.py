@@ -264,7 +264,12 @@ def main() -> None:
             continue
         args.backend = backend
         if backend == "genesis":
-            gs.init(backend=gs.gpu if args.device == "gpu" else gs.cpu, logging_level="warning")
+            gs.init(
+                backend=gs.gpu if args.device == "gpu" else gs.cpu,
+                logging_level="warning",
+                performance_mode=True,
+                use_deterministic_algorithms=True,
+            )
             try:
                 rows = run_backend(args, selected)
             finally:
