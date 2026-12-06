@@ -250,7 +250,7 @@ def main() -> None:
     if args.backend == "isaac" and not isaac_envs:
         parser.error("none of the selected environments has an Isaac Lab mapping")
     if "isaac" in backends and isaac_envs and importlib.util.find_spec("isaaclab") is None:
-        parser.error("Isaac Lab is required for this matrix. Run with uv run --group isaac.")
+        parser.error("Isaac Lab is required. Run with uv run --no-dev --group isaac.")
     needs_cuda = ("isaac" in backends and isaac_envs) or (
         "genesis" in backends and args.device == "gpu"
     )

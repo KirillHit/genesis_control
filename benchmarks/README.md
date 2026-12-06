@@ -12,7 +12,7 @@ Genesis physics timestep, substep count, and episode time limit. GPU runs report
 sampled VRAM usage across the whole device, including other processes.
 
 ```bash
-uv run --group isaac -m benchmarks.throughput
+uv run --no-dev --group isaac -m benchmarks.throughput
 ```
 
 The report is written to `results/throughput.md`.

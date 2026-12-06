@@ -18,11 +18,16 @@ dependencies = [
 [dependency-groups]
 dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
 isaac = [
+    "gymnasium[mujoco]==1.2.3",
     "isaaclab==3.0.0rc1; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "torch==2.11.0; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torch==2.11.0+cu128; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchvision==0.26.0+cu128; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "torchaudio==2.11.0+cu128; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 [tool.uv]
+# Resolve the benchmark's CUDA 12 wheels separately from ordinary development.
+conflicts = [[{ group = "dev" }, { group = "isaac" }]]
 default-groups = ["dev"]
 
 [tool.uv.dependency-groups.isaac]
@@ -30,10 +35,18 @@ requires-python = ">=3.12,<3.13"
 
 [tool.uv.sources]
 isaaclab = { index = "nvidia" }
+torch = { index = "pytorch-cu128", group = "isaac" }
+torchvision = { index = "pytorch-cu128", group = "isaac" }
+torchaudio = { index = "pytorch-cu128", group = "isaac" }
 
 [[tool.uv.index]]
 name = "nvidia"
 url = "https://pypi.nvidia.com/"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.ruff]
