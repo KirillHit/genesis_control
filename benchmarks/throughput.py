@@ -127,23 +127,46 @@ def positive_int(value: str) -> int:
     return number
 
 
+def measure_case(
+    args: argparse.Namespace, env_id: str, size: int
+) -> tuple[str, list[float], list[int]]:
+    """Measure one batch with a fresh Genesis runtime when applicable."""
+    is_genesis = args.backend == "genesis"
+    if is_genesis:
+        gs.init(
+            backend=gs.gpu if args.device == "gpu" else gs.cpu,
+            logging_level="warning",
+            performance_mode=True,
+            use_deterministic_algorithms=True,
+        )
+    try:
+        env, task = make_env(args.backend, env_id, size)
+        with closing(env):
+            samples, vram_samples = measure(env, size, args)
+        return task, samples, vram_samples
+    finally:
+        if is_genesis:
+            # Closing the scene leaves Quadrants allocations in the runtime.
+            gs.destroy()
+
+
 def run_backend(
-    args: argparse.Namespace, env_ids: list[str]
-) -> dict[tuple[str, str, int], tuple[str, str]]:
-    """Collect Markdown cells for one backend."""
-    cells = {}
-    for env_id in env_ids:
+    args: argparse.Namespace,
+    env_ids: list[str],
+    selected: list[str],
+    cells: dict[tuple[str, str, int], tuple[str, str]],
+) -> None:
+    """Measure one backend and save each completed result."""
+    for env_id in selected:
         for size in args.sizes:
-            env, task = make_env(args.backend, env_id, size)
-            with closing(env):
-                samples, vram_samples = measure(env, size, args)
+            task, samples, vram_samples = measure_case(args, env_id, size)
             speed = f"{mean(samples):,.1f}"
             if len(samples) > 1:
                 speed += f" ± {stdev(samples):,.1f}"
             vram = f"{max(vram_samples) / MIB:,.0f}" if vram_samples else ""
             cells[env_id, args.backend, size] = speed, vram
+            write_report(args, env_ids, cells)
             print(f"{task} x {size}: {speed} transitions/s", flush=True)  # noqa: T201
-    return cells
 
 
 def hardware_info() -> list[str]:
@@ -187,6 +210,9 @@ def write_report(
         "the number of environments run in parallel. For each task, it measures environment",
         "transitions per second for Genesis, MuJoCo, and Isaac Lab where available, and records",
         "the highest sampled video memory usage for GPU runs, including other processes.",
+        "",
+        "Genesis throughput is measured with `performance_mode=True` and",
+        "`use_deterministic_algorithms=True`.",
         "",
         "Isaac Lab uses the matching Genesis physics timestep, number of substeps per",
         "action, and episode time limit.",
@@ -263,21 +289,7 @@ def main() -> None:
         if not selected:
             continue
         args.backend = backend
-        if backend == "genesis":
-            gs.init(
-                backend=gs.gpu if args.device == "gpu" else gs.cpu,
-                logging_level="warning",
-                performance_mode=True,
-                use_deterministic_algorithms=True,
-            )
-            try:
-                rows = run_backend(args, selected)
-            finally:
-                gs.destroy()
-        else:
-            rows = run_backend(args, selected)
-        cells.update(rows)
-        write_report(args, env_ids, cells)
+        run_backend(args, env_ids, selected, cells)
 
 
 if __name__ == "__main__":

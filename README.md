@@ -10,3 +10,6 @@ import genesis as gs
 
 gs.init(backend=gs.gpu, performance_mode=True, use_deterministic_algorithms=True)
 ```
+
+In performance mode, GPU buffers persist after `env.close()`. Call `gs.destroy()`
+when done with all scenes, then `gs.init()` before the next independent run.
