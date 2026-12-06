@@ -71,9 +71,7 @@ def measure(  # noqa: C901
         for action in actions[:count]:
             result = env.step(action)
             if backend == "genesis":
-                done = (result.terminated | result.truncated).nonzero(as_tuple=True)[0]
-                if done.numel():
-                    env.reset(done)
+                env.reset(result.terminated | result.truncated)
 
     env.reset(seed=SEED)
     rollout(warmup)

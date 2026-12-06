@@ -85,14 +85,14 @@ class HumanoidModel:
         self._actuator_force[:, self._actuator_order] = actuator_force
         sample_contact_wrenches(self._entity, self._body_rows, center, self._contact_wrench)
 
-    def reset_forces(self, env_ids: torch.Tensor | None) -> None:
+    def reset_forces(self, mask: torch.Tensor | None) -> None:
         """Clear cached forces on the reset rows."""
-        if env_ids is None:
+        if mask is None:
             self._contact_wrench.zero_()
             self._actuator_force.zero_()
         else:
-            self._contact_wrench[env_ids] = 0
-            self._actuator_force[env_ids] = 0
+            self._contact_wrench.masked_fill_(mask[:, None, None], 0)
+            self._actuator_force.masked_fill_(mask[:, None], 0)
 
     def contact_penalty(self) -> torch.Tensor:
         """Calculate the capped impact penalty used by both tasks."""
@@ -107,17 +107,17 @@ class HumanoidModel:
             "tendon_velocity": velocity[:, self._knee_dofs] - velocity[:, self._hip_dofs],
         }
 
-    def centers(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def centers(self) -> torch.Tensor:
         """Read the centers of mass of the selected bodies."""
-        return self._solver.get_links_pos(self._body_indices, env_ids, ref=link_ref_frame.link_COM)
+        return self._solver.get_links_pos(self._body_indices, ref=link_ref_frame.link_COM)
 
     def center(self, centers: torch.Tensor) -> torch.Tensor:
         """Calculate the robot center of mass."""
         return (centers * self._body_masses[:, None]).sum(dim=1) / self._total_mass
 
-    def _orientations(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def _orientations(self) -> torch.Tensor:
         """Read the orientations of the inertial frames."""
-        quaternion = self._solver.get_links_quat(self._body_indices, env_ids)
+        quaternion = self._solver.get_links_quat(self._body_indices)
         return quat_to_R(transform_quat_by_quat(self._inertial_quats[None], quaternion))
 
     def _spatial_inertia(self, offset: torch.Tensor, frame: torch.Tensor) -> torch.Tensor:
@@ -129,11 +129,9 @@ class HumanoidModel:
         terms = matrix[..., [0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]]
         return torch.cat((terms, mass * offset, mass.expand_as(offset)[..., :1]), dim=-1)
 
-    def _spatial_velocity(self, offset: torch.Tensor, env_ids: torch.Tensor | None) -> torch.Tensor:
-        angular = self._solver.get_links_ang(self._body_indices, env_ids)
-        linear = self._solver.get_links_vel(
-            self._body_indices, env_ids, ref=link_ref_frame.link_COM
-        )
+    def _spatial_velocity(self, offset: torch.Tensor) -> torch.Tensor:
+        angular = self._solver.get_links_ang(self._body_indices)
+        linear = self._solver.get_links_vel(self._body_indices, ref=link_ref_frame.link_COM)
         return torch.cat((angular, linear - torch.cross(angular, offset, dim=-1)), dim=-1)
 
     def observation(
@@ -141,21 +139,18 @@ class HumanoidModel:
         position: torch.Tensor,
         velocity: torch.Tensor,
         offset: torch.Tensor,
-        env_ids: torch.Tensor | None = None,
     ) -> torch.Tensor:
         """Assemble the Gymnasium observation from joint and body-space quantities."""
-        inertia = self._spatial_inertia(offset, self._orientations(env_ids))
-        spatial_velocity = self._spatial_velocity(offset, env_ids)
-        actuator = self._actuator_force if env_ids is None else self._actuator_force[env_ids]
-        contact = self._contact_wrench if env_ids is None else self._contact_wrench[env_ids]
+        inertia = self._spatial_inertia(offset, self._orientations())
+        spatial_velocity = self._spatial_velocity(offset)
         return torch.cat(
             (
                 position[:, 2:],
                 velocity,
                 inertia.flatten(1),
                 spatial_velocity.flatten(1),
-                actuator,
-                contact.flatten(1),
+                self._actuator_force,
+                self._contact_wrench.flatten(1),
             ),
             dim=-1,
         )

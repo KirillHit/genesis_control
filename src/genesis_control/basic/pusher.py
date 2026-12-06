@@ -7,12 +7,11 @@ import torch
 
 from genesis_control.basic.helpers.prepare_inputs import (
     prepare_actions,
-    prepare_env_ids,
+    prepare_reset_mask,
     validate_options,
 )
 from genesis_control.basic.helpers.scene import build_scene, reset_rigid_state
 from genesis_control.genesis_env import (
-    GenesisResetResult,
     GenesisStepResult,
     GenesisTensorSpec,
     GenesisVecEnv,
@@ -83,9 +82,9 @@ class Pusher(GenesisVecEnv):
             self._entity.get_link(name).idx_local for name in ("tips_arm", "object", "goal")
         ]
 
-    def _state(self, env_ids: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
-        position = self._entity.get_qpos(envs_idx=env_ids)
-        velocity = self._entity.get_dofs_velocity(envs_idx=env_ids)
+    def _state(self) -> tuple[torch.Tensor, torch.Tensor]:
+        position = self._entity.get_qpos()
+        velocity = self._entity.get_dofs_velocity()
         return position, velocity
 
     def _random(self, shape: tuple[int, int]) -> torch.Tensor:
@@ -108,31 +107,22 @@ class Pusher(GenesisVecEnv):
         velocity[:, -4:] = 0
         return position, velocity
 
-    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def observe(self) -> torch.Tensor:
         """Read arm state and the positions of gripper, object, and goal."""
-        links = self._entity.get_links_pos(self._task_links, envs_idx=env_ids)
-        return self._observation(*self._state(env_ids), links)
+        links = self._entity.get_links_pos(self._task_links)
+        return self._observation(*self._state(), links)
 
-    def reset(
-        self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
-    ) -> GenesisResetResult:
-        """Reset the full batch or the rows selected by env_ids."""
-        env_ids = prepare_env_ids(self, env_ids, dtype=gs.tc_int)
+    def reset(self, mask: torch.Tensor | None = None, *, seed: int | None = None) -> None:
+        """Reset the full batch or the rows selected by the mask."""
+        mask = prepare_reset_mask(self, mask)
         if seed is not None:
             self._generator.manual_seed(seed)
+        env_ids = None if mask is None else mask.nonzero(as_tuple=True)[0].to(dtype=gs.tc_int)
         count = self.num_envs if env_ids is None else env_ids.numel()
         if count == 0:
-            return GenesisResetResult(
-                torch.empty(
-                    (0, *self.observation_spec.shape),
-                    dtype=self.observation_spec.dtype,
-                    device=self.device,
-                ),
-                {},
-            )
+            return
         position, velocity = self._reset_state(count)
         reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
-        return GenesisResetResult(self._observe(env_ids), {})
 
     def _observation(
         self, position: torch.Tensor, velocity: torch.Tensor, links: torch.Tensor

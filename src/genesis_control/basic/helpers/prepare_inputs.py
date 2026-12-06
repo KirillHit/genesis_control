@@ -24,15 +24,13 @@ def validate_options(
         raise ValueError(f"Unsupported render mode: {render_mode!r}. Expected None or 'human'.")
 
 
-def prepare_env_ids(
-    env: GenesisVecEnv, env_ids: torch.Tensor | None, *, dtype: torch.dtype
-) -> torch.Tensor | None:
-    """Convert valid batch indices to the requested device and dtype."""
-    if env_ids is None:
+def prepare_reset_mask(env: GenesisVecEnv, mask: torch.Tensor | None) -> torch.Tensor | None:
+    """Validate the reset mask and put it on the simulation device."""
+    if mask is None:
         return None
-    if env_ids.ndim != 1 or env_ids.dtype not in (torch.int32, torch.int64):
-        raise ValueError("env_ids must be a one-dimensional integer tensor")
-    return env_ids.to(device=env.device, dtype=dtype)
+    if mask.shape != (env.num_envs,) or mask.dtype != torch.bool:
+        raise ValueError(f"reset mask must be a boolean tensor of shape ({env.num_envs},)")
+    return mask.to(device=env.device)
 
 
 def prepare_actions(env: GenesisVecEnv, actions: torch.Tensor) -> torch.Tensor:

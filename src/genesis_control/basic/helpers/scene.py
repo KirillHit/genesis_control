@@ -44,15 +44,17 @@ def reset_rigid_state(
     entity: RigidEntity,
     position: torch.Tensor,
     velocity: torch.Tensor,
-    env_ids: torch.Tensor | None,
+    selection: torch.Tensor | None,
 ) -> None:
-    """Write the episode's initial state and reset the selected step counters."""
+    """Write initial state and clear step counters for a mask or integer indices."""
     # set_qpos also resets the solver's warm start for the selected environments.
-    entity.set_qpos(position, envs_idx=env_ids)
-    entity.set_dofs_velocity(velocity, envs_idx=env_ids)
-    if env_ids is None:
+    entity.set_qpos(position, envs_idx=selection)
+    entity.set_dofs_velocity(velocity, envs_idx=selection)
+    if selection is None:
         scene.sim.steps.zero_()
+    elif selection.dtype == torch.bool:
+        scene.sim.steps.masked_fill_(selection, 0)
     else:
-        scene.sim.steps.index_fill_(0, env_ids.long(), 0)
+        scene.sim.steps.index_fill_(0, selection.long(), 0)
     if scene.viewer is not None:
         scene.visualizer.update()

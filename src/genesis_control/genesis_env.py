@@ -17,13 +17,6 @@ class GenesisTensorSpec:
     high: float | torch.Tensor | None = None
 
 
-class GenesisResetResult(NamedTuple):
-    """Initial observations and batched info follow the order of the reset indices."""
-
-    observation: torch.Tensor
-    info: dict[str, torch.Tensor]
-
-
 class GenesisStepResult(NamedTuple):
     """Torch outputs of one step across the batch."""
 
@@ -44,14 +37,12 @@ class GenesisVecEnv(ABC):
     action_spec: GenesisTensorSpec
 
     @abstractmethod
-    def reset(
-        self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
-    ) -> GenesisResetResult:
-        """Reset the full batch or the environments selected by `env_ids`.
+    def observe(self) -> torch.Tensor:
+        """Read current observations for the full batch."""
 
-        Pass unique indices in `[0, num_envs)` in a one-dimensional integer
-        tensor, ordered as they should appear in the result.
-        """
+    @abstractmethod
+    def reset(self, mask: torch.Tensor | None = None, *, seed: int | None = None) -> None:
+        """Reset the full batch or the rows marked by a boolean mask."""
 
     @abstractmethod
     def step(self, actions: torch.Tensor) -> GenesisStepResult:

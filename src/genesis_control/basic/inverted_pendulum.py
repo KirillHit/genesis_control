@@ -7,12 +7,11 @@ import torch
 
 from genesis_control.basic.helpers.prepare_inputs import (
     prepare_actions,
-    prepare_env_ids,
+    prepare_reset_mask,
     validate_options,
 )
 from genesis_control.basic.helpers.scene import build_scene, reset_rigid_state
 from genesis_control.genesis_env import (
-    GenesisResetResult,
     GenesisStepResult,
     GenesisTensorSpec,
     GenesisVecEnv,
@@ -68,34 +67,24 @@ class InvertedPendulum(GenesisVecEnv):
         self._generator = torch.Generator(device=self.device)
         self._generator.seed()
 
-    def _observe(self, env_ids: torch.Tensor | None = None) -> torch.Tensor:
+    def observe(self) -> torch.Tensor:
         """Read the current positions and velocities."""
-        position = self._entity.get_qpos(envs_idx=env_ids)
-        velocity = self._entity.get_dofs_velocity(envs_idx=env_ids)
+        position = self._entity.get_qpos()
+        velocity = self._entity.get_dofs_velocity()
         return torch.cat((position, velocity), dim=-1)
 
-    def reset(
-        self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
-    ) -> GenesisResetResult:
-        """Reset with fresh noise for the full batch or the selected environments.
-
-        Pass unique batch indices in a one-dimensional tensor. A seed restarts the reset RNG.
-        """
-        env_ids = prepare_env_ids(self, env_ids, dtype=gs.tc_int)
+    def reset(self, mask: torch.Tensor | None = None, *, seed: int | None = None) -> None:
+        """Reset with fresh noise for the full batch or the selected environments."""
+        mask = prepare_reset_mask(self, mask)
 
         if seed is not None:
             self._generator.manual_seed(seed)
-        count = self.num_envs if env_ids is None else env_ids.numel()
-        shape = (count, *self.observation_spec.shape)
+        shape = (self.num_envs, *self.observation_spec.shape)
         dtype = self.observation_spec.dtype
-        if count == 0:
-            return GenesisResetResult(torch.empty(shape, dtype=dtype, device=self.device), {})
-
         noise = torch.rand(shape, dtype=dtype, device=self.device, generator=self._generator)
         noise = (2 * noise - 1) * self.reset_noise_scale
         position, velocity = noise[:, :2].contiguous(), noise[:, 2:].contiguous()
-        reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
-        return GenesisResetResult(noise, {})
+        reset_rigid_state(self._scene, self._entity, position, velocity, mask)
 
     def step(self, actions: torch.Tensor) -> GenesisStepResult:
         """Clip actions to the motor range and advance the simulation by one step."""
@@ -104,7 +93,7 @@ class InvertedPendulum(GenesisVecEnv):
         self._entity.control_dofs_force(force, self._motor_dofs)
         self._scene.step(update_visualizer=self.render_mode == "human")
 
-        observation = self._observe()
+        observation = self.observe()
         terminated = ~torch.isfinite(observation).all(dim=1) | (
             observation[:, 1].abs() > self.termination_angle
         )

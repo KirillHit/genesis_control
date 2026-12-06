@@ -8,12 +8,11 @@ from genesis.utils.misc import qd_to_torch
 
 from genesis_control.basic.helpers.prepare_inputs import (
     prepare_actions,
-    prepare_env_ids,
+    prepare_reset_mask,
     validate_options,
 )
 from genesis_control.basic.helpers.scene import build_scene, reset_rigid_state
 from genesis_control.genesis_env import (
-    GenesisResetResult,
     GenesisStepResult,
     GenesisTensorSpec,
     GenesisVecEnv,
@@ -73,26 +72,25 @@ class InvertedDoublePendulum(GenesisVecEnv):
             (self.num_envs, 1), dtype=gs.tc_float, device=self.device
         )
 
-    def reset(
-        self, env_ids: torch.Tensor | None = None, *, seed: int | None = None
-    ) -> GenesisResetResult:
+    def observe(self) -> torch.Tensor:
+        """Read cart position, joint angle encodings, velocities, and slider constraint force."""
+        position = self._entity.get_qpos()
+        velocity = self._entity.get_dofs_velocity()
+        return self._observation(position, velocity)
+
+    def reset(self, mask: torch.Tensor | None = None, *, seed: int | None = None) -> None:
         """Reset selected rows and clear the last-step slider force.
 
         The constraint solver computes a new force on the next step, including
         when reset noise places the cart against a limit.
         """
-        env_ids = prepare_env_ids(self, env_ids, dtype=gs.tc_int)
+        mask = prepare_reset_mask(self, mask)
 
         if seed is not None:
             self._generator.manual_seed(seed)
-        count = self.num_envs if env_ids is None else env_ids.numel()
-        shape = (count, *self.observation_spec.shape)
         dtype = self.observation_spec.dtype
-        if count == 0:
-            return GenesisResetResult(torch.empty(shape, dtype=dtype, device=self.device), {})
-
-        position_shape = (count, self._entity.n_qs)
-        velocity_shape = (count, self._entity.n_dofs)
+        position_shape = (self.num_envs, self._entity.n_qs)
+        velocity_shape = (self.num_envs, self._entity.n_dofs)
         position = torch.rand(
             position_shape, dtype=dtype, device=self.device, generator=self._generator
         )
@@ -101,8 +99,7 @@ class InvertedDoublePendulum(GenesisVecEnv):
             velocity_shape, dtype=dtype, device=self.device, generator=self._generator
         )
         velocity = velocity * self.reset_noise_scale
-        reset_rigid_state(self._scene, self._entity, position, velocity, env_ids)
-        return GenesisResetResult(self._observation(position, velocity, env_ids), {})
+        reset_rigid_state(self._scene, self._entity, position, velocity, mask)
 
     def step(self, actions: torch.Tensor) -> GenesisStepResult:
         """Advance the cart and score the height and stability of the poles."""
@@ -114,7 +111,7 @@ class InvertedDoublePendulum(GenesisVecEnv):
         self._sample_constraint_force()
         position = self._entity.get_qpos()
         velocity = self._entity.get_dofs_velocity()
-        observation = self._observation(position, velocity, None)
+        observation = self._observation(position, velocity)
         x, z = self._tip_position()
         terminated = z <= self.termination_height
         distance_penalty = -0.01 * x.square() - (z - 2).square()
@@ -142,16 +139,10 @@ class InvertedDoublePendulum(GenesisVecEnv):
         else:
             self._last_constraint_force = force.clamp(-10, 10)
 
-    def _constraint_force(self, env_ids: torch.Tensor | None) -> torch.Tensor:
-        steps = self._scene.sim.steps
-        force = self._last_constraint_force
-        if env_ids is not None:
-            steps, force = steps[env_ids], force[env_ids]
-        return torch.where(steps.unsqueeze(-1) > 0, force, 0.0)
-
-    def _observation(
-        self, position: torch.Tensor, velocity: torch.Tensor, env_ids: torch.Tensor | None
-    ) -> torch.Tensor:
+    def _observation(self, position: torch.Tensor, velocity: torch.Tensor) -> torch.Tensor:
+        force = torch.where(
+            self._scene.sim.steps.unsqueeze(-1) > 0, self._last_constraint_force, 0.0
+        )
         angles = position[:, 1:]
         return torch.cat(
             (
@@ -159,7 +150,7 @@ class InvertedDoublePendulum(GenesisVecEnv):
                 angles.sin(),
                 angles.cos(),
                 velocity.clamp(-10, 10),
-                self._constraint_force(env_ids),
+                force,
             ),
             dim=-1,
         )
