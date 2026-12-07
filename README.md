@@ -39,7 +39,7 @@ env = gym.make_vec("genesis_control.gymnasium:Genesis/InvertedPendulum-v5", num_
 
 For a single environment, pass the same ID to `gym.make()`.
 
-## Simulation device and performance
+### Simulation device and performance
 
 Optionally, choose `gs.gpu` or `gs.cpu` before creating an environment. Performance mode can speed up long runs that reuse the same model and number of environments.
 
