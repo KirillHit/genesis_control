@@ -7,6 +7,7 @@ name = "genesis-control"
 version = "0.1.0"
 description = "GPU-accelerated reinforcement learning environments built on Genesis World"
 readme = "README.md"
+authors = [{ name = "KirillHit" }]
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +18,9 @@ dependencies = [
 
 [project.optional-dependencies]
 gymnasium = ["gymnasium>=1.1,<2"]
+
+[project.urls]
+Homepage = "https://github.com/KirillHit/genesis_control"
 
 [dependency-groups]
 dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
