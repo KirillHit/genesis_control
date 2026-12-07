@@ -1317,6 +1317,11 @@ dependencies = [
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.14' and extra == 'group-15-genesis-control-dev') or (python_full_version < '3.14' and extra != 'group-15-genesis-control-isaac') or (extra == 'group-15-genesis-control-dev' and extra == 'group-15-genesis-control-isaac')" },
 ]
 
+[package.optional-dependencies]
+gymnasium = [
+    { name = "gymnasium" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "gymnasium", extra = ["mujoco"], marker = "extra == 'group-15-genesis-control-dev'" },
@@ -1334,8 +1339,10 @@ isaac = [
 [package.metadata]
 requires-dist = [
     { name = "genesis-world", specifier = ">=1.5,<2" },
+    { name = "gymnasium", marker = "extra == 'gymnasium'", specifier = ">=1.1,<2" },
     { name = "torch" },
 ]
+provides-extras = ["gymnasium"]
 
 [package.metadata.requires-dev]
 dev = [

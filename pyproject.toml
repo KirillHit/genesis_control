@@ -15,6 +15,9 @@ dependencies = [
     "torch",
 ]
 
+[project.optional-dependencies]
+gymnasium = ["gymnasium>=1.1,<2"]
+
 [dependency-groups]
 dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
 isaac = [
