@@ -3,7 +3,6 @@
 import warnings
 from typing import TYPE_CHECKING, ClassVar
 
-import genesis as gs
 import numpy as np
 import torch
 from gymnasium import Env, register
@@ -210,16 +209,10 @@ class GymnasiumVecEnv(VectorEnv):
         self.env.close()
 
 
-def _make_genesis_env(env_id: str, **kwargs: object) -> "GenesisVecEnv":
-    if not gs._initialized:  # noqa: SLF001 - Genesis exposes no public initialization flag.
-        gs.init()
-    return make(env_id, **kwargs)
-
-
 def _make_env(env_id: str, *, num_envs: int = 1, **kwargs: object) -> GymnasiumEnv:
     if num_envs != 1:
         raise ValueError("Use gymnasium.make_vec() for more than one environment")
-    return GymnasiumEnv(_make_genesis_env(env_id, num_envs=1, **kwargs))
+    return GymnasiumEnv(make(env_id, num_envs=1, **kwargs))
 
 
 def _make_vector_env(
@@ -229,7 +222,7 @@ def _make_vector_env(
     **kwargs: object,
 ) -> GymnasiumVecEnv:
     mode = AutoresetMode(autoreset_mode)
-    return GymnasiumVecEnv(_make_genesis_env(env_id, **kwargs), autoreset_mode=mode)
+    return GymnasiumVecEnv(make(env_id, **kwargs), autoreset_mode=mode)
 
 
 for env_id in ENVIRONMENTS:

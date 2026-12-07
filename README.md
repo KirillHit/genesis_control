@@ -1,4 +1,4 @@
-# genesis_control
+# Genesis Control
 GPU-accelerated reinforcement learning environments for control and robotics, featuring classic benchmarks and custom tasks built on Genesis World
 
 ## Quick start
@@ -8,23 +8,23 @@ GPU-accelerated reinforcement learning environments for control and robotics, fe
 Install with `pip install genesis-control`. The native API keeps batched observations and actions as Torch tensors on the simulation device.
 
 ```python
-import genesis as gs
 import torch
 
 from genesis_control import make
 
-gs.init(backend=gs.gpu)
-env = make("InvertedPendulum-v5", num_envs=8)
-env.reset()
-obs = env.observe()
-actions = torch.zeros(
-    (env.num_envs, *env.action_spec.shape),
-    dtype=env.action_spec.dtype,
-    device=env.device,
-)
-obs, rewards, terminated, truncated, info = env.step(actions)
-env.close()
+env = make("InvertedPendulum-v5", num_envs=8, render_mode="human")
+spec = env.action_spec
+actions = torch.empty((env.num_envs, *spec.shape), dtype=spec.dtype, device=env.device)
+while True:
+    actions.uniform_(spec.low, spec.high)
+    obs, rewards, terminated, truncated, info = env.step(actions)
+    # There is no autoreset. Pass the mask directly to avoid a CPU check.
+    env.reset(terminated | truncated)
+    # Read observations after the reset.
+    obs = env.observe()
 ```
+
+The viewer updates during each `step()`. Press Ctrl+C to stop the demo.
 
 ### Gymnasium API
 
@@ -34,9 +34,7 @@ Install the extra with `pip install "genesis-control[gymnasium]"` to use Genesis
 import gymnasium as gym
 
 env = gym.make_vec("genesis_control.gymnasium:Genesis/InvertedPendulum-v5", num_envs=8)
-obs, info = env.reset()
-obs, rewards, terminated, truncated, info = env.step(env.action_space.sample())
-env.close()
+# Use env like any other Gymnasium vector environment.
 ```
 
 For a single environment, pass the same ID to `gym.make()`.

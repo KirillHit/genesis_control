@@ -1,5 +1,7 @@
 """Register and create environments by ID."""
 
+import genesis as gs
+
 from genesis_control import basic
 from genesis_control.genesis_env import GenesisVecEnv
 
@@ -26,10 +28,12 @@ def register(env_id: str, env_class: type[GenesisVecEnv]) -> None:
 
 
 def make(env_id: str, **kwargs: object) -> GenesisVecEnv:
-    """Create a registered environment by ID."""
+    """Create a registered environment, initializing Genesis if needed."""
     try:
         env_class = ENVIRONMENTS[env_id]
     except KeyError:
         available = ", ".join(ENVIRONMENTS)
         raise ValueError(f"Unknown environment {env_id!r}. Available: {available}") from None
+    if not gs._initialized:  # noqa: SLF001 - Genesis exposes no public initialization flag.
+        gs.init()
     return env_class(**kwargs)
