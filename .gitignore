@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Training benchmark outputs
+/benchmarks/results/train_rsl/

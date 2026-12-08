@@ -24,8 +24,6 @@ while True:
     obs = env.observe()
 ```
 
-The viewer updates during each `step()`. Press Ctrl+C to stop the demo.
-
 ### Gymnasium API
 
 Install the extra with `pip install "genesis-control[gymnasium]"` to use Genesis environments with Gymnasium-compatible libraries.

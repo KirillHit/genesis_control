@@ -16,3 +16,16 @@ uv run --no-dev --group isaac -m benchmarks.throughput
 ```
 
 The report is written to `results/throughput.md`.
+
+## RSL-RL training
+
+Compares RSL-RL PPO and SAC across all 11 environments. The default grid runs
+five seeds per configuration, with 32 parallel environments in MuJoCo and
+32 or 1,024 in Genesis.
+
+```bash
+uv run --no-dev --group train -m benchmarks.train_rsl
+uv run --no-dev --group train -m benchmarks.train_rsl --env Ant-v5 --algo ppo
+```
+
+The [report](results/train_rsl.md) includes final rewards and learning curves. Run artifacts are saved under `results/train_rsl/`.

@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "genesis-control"
 version = "0.1.0"
-description = "GPU-accelerated reinforcement learning environments built on Genesis World"
+description = "GPU-accelerated reinforcement learning benchmarks for control and robotics built on Genesis World"
 readme = "README.md"
 authors = [{ name = "KirillHit" }]
 requires-python = ">=3.12"
@@ -24,6 +24,7 @@ Homepage = "https://github.com/KirillHit/genesis_control"
 
 [dependency-groups]
 dev = ["gymnasium[mujoco]==1.2.3", "pytest>=8", "ruff>=0.17.2"]
+train = ["gymnasium[mujoco]==1.2.3", "rsl-rl-lib==6.0.0"]
 isaac = [
     "gymnasium[mujoco]==1.2.3",
     "isaaclab==3.0.0rc1; python_version == '3.12' and sys_platform == 'linux' and platform_machine == 'x86_64'",
@@ -33,8 +34,11 @@ isaac = [
 ]
 
 [tool.uv]
-# Resolve the benchmark's CUDA 12 wheels separately from ordinary development.
-conflicts = [[{ group = "dev" }, { group = "isaac" }]]
+# Isaac Lab uses its own CUDA 12 wheels and pins RSL-RL 5.4.1.
+conflicts = [
+    [{ group = "dev" }, { group = "isaac" }],
+    [{ group = "train" }, { group = "isaac" }],
+]
 default-groups = ["dev"]
 
 [tool.uv.dependency-groups.isaac]
