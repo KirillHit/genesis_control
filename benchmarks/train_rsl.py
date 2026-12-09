@@ -105,12 +105,17 @@ def make_batch(run):
     )
 
 
+def rollout_steps(run):
+    return 256 if run.env_id == "Swimmer-v5" else ROLLOUT_STEPS
+
+
 def runner_config(run, actions, iterations):
     sac = run.algorithm == "sac"
+    rollout = rollout_steps(run)
     algorithm = {"class_name": run.algorithm.upper(), "num_mini_batches": PPO_MINIBATCHES}
     distribution = {"class_name": "GaussianDistribution", "init_std": 1.0}
     if sac:
-        steps = iterations * ROLLOUT_STEPS
+        steps = iterations * rollout
         warmup = min(128, steps // 4) * run.num_envs
         algorithm = {
             "class_name": "SAC",
@@ -124,8 +129,16 @@ def runner_config(run, actions, iterations):
             "class_name": "SquashedGaussianDistribution",
             "action_range": [actions.low.tolist(), actions.high.tolist()],
         }
+    elif run.env_id == "Swimmer-v5" and run.algorithm == "ppo":
+        algorithm.update(
+            gamma=0.9999,
+            schedule="fixed",
+            lam=0.98,
+            clip_param=0.3,
+            use_clipped_value_loss=False,
+        )
     return {
-        "num_steps_per_env": ROLLOUT_STEPS,
+        "num_steps_per_env": rollout,
         "save_interval": (iterations + 19) // 20,
         "logger": "tensorboard",
         "obs_groups": {"actor": ["policy"], "critic": ["policy"]},
@@ -157,7 +170,8 @@ def evaluate(policy, env, limit):
 
 def train(run, args, directory):
     steps = args.train_steps or DEFAULT_TRAIN_STEPS[run.env_id]
-    iterations = (steps + ROLLOUT_STEPS - 1) // ROLLOUT_STEPS
+    rollout = rollout_steps(run)
+    iterations = (steps + rollout - 1) // rollout
     limit = gym.spec(run.env_id).max_episode_steps
     random.seed(run.seed)
     np.random.seed(run.seed)  # noqa: NPY002
@@ -175,7 +189,7 @@ def train(run, args, directory):
             iteration = int(checkpoint.stem.removeprefix("model_")) + 1
             runner.load(str(checkpoint), load_cfg={"actor": True}, map_location="cpu")
             policy = runner.get_inference_policy(device="cpu")
-            scores[iteration * ROLLOUT_STEPS] = evaluate(policy, env, limit)
+            scores[iteration * rollout] = evaluate(policy, env, limit)
     return dict(sorted(scores.items()))
 
 
@@ -217,7 +231,7 @@ xychart-beta
 def write_report(results, args, hardware):
     text = f"""# RSL-RL training benchmark
 
-PPO and SAC train for the same number of vector steps per task on both simulators.
+Each algorithm uses the same vector-step budget per task on both simulators.
 MuJoCo provides a reference for the reward scale. Policies are evaluated in their training
 simulator. The two Genesis batch sizes show how parallelism affects learning and reward.
 
