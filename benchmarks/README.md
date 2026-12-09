@@ -28,4 +28,4 @@ uv run --no-dev --group train -m benchmarks.train_rsl
 uv run --no-dev --group train -m benchmarks.train_rsl --env Ant-v5 --algo ppo
 ```
 
-The [report](results/train_rsl.md) includes final rewards and learning curves. Run artifacts are saved under `results/train_rsl/`.
+The benchmark reports the best checkpoint rewards and learning curves in [train_rsl.md](results/train_rsl.md). Run artifacts are saved under `results/train_rsl/`.

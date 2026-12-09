@@ -235,8 +235,9 @@ Each algorithm uses the same vector-step budget per task on both simulators.
 MuJoCo provides a reference for the reward scale. Policies are evaluated in their training
 simulator. The two Genesis batch sizes show how parallelism affects learning and reward.
 
-Final reward averages {args.eval_envs} complete episodes with fixed evaluation seeds.
-Tables show mean and standard deviation across {len(args.seeds)} training seeds.
+Each checkpoint is evaluated on {args.eval_envs} complete episodes with fixed evaluation seeds.
+Best reward shows the highest mean across {len(args.seeds)} training seeds and the standard
+deviation at that checkpoint. Transitions count the full training run.
 
 The measurements were taken on a system with the following hardware.
 
@@ -248,17 +249,18 @@ Run the benchmark with the [training script](../train_rsl.py).
         text += f"""
 ## {env_id}
 
-| Algorithm | Simulator | Parallel envs | Transitions | Final reward |
+| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
 | --- | --- | ---: | ---: | ---: |
 """
         series = {}
         for (algorithm, backend, size), scores in batches.items():
             last_step = max(scores)
-            final = scores[last_step]
+            best_step = max(scores, key=lambda step: mean(scores[step]))
+            best = scores[best_step]
             label = "Genesis" if backend == "genesis" else "MuJoCo"
             text += (
                 f"| {algorithm.upper()} | {label} | {size:,} | {last_step * size:,} | "
-                f"{mean(final):.2f} ± {pstdev(final):.2f} |\n"
+                f"{mean(best):.2f} ± {pstdev(best):.2f} |\n"
             )
             series.setdefault(algorithm.upper(), {})[label, size] = scores
         text += "\n" + charts(series) + "\n"
