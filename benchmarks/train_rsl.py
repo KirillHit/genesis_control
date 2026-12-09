@@ -25,17 +25,17 @@ from genesis_control.factory import ENVIRONMENTS
 DEFAULT_NUM_ENVS = {"mujoco": (32,), "genesis": (32, 1024)}
 ROLLOUT_STEPS = 32
 DEFAULT_TRAIN_STEPS = {
-    "Ant-v5": 625_024,
-    "HalfCheetah-v5": 625_024,
-    "Hopper-v5": 312_512,
-    "Humanoid-v5": 625_024,
-    "HumanoidStandup-v5": 312_512,
-    "InvertedDoublePendulum-v5": 312_512,
-    "InvertedPendulum-v5": 125_024,
-    "Pusher-v5": 312_512,
-    "Reacher-v5": 125_024,
-    "Swimmer-v5": 312_512,
-    "Walker2d-v5": 312_512,
+    "Ant-v5": 300_000,
+    "HalfCheetah-v5": 150_000,
+    "Hopper-v5": 150_000,
+    "Humanoid-v5": 100_000,
+    "HumanoidStandup-v5": 150_000,
+    "InvertedDoublePendulum-v5": 10_000,
+    "InvertedPendulum-v5": 5_000,
+    "Pusher-v5": 100_000,
+    "Reacher-v5": 100_000,
+    "Swimmer-v5": 200_000,
+    "Walker2d-v5": 300_000,
 }
 REPORT_PATH = Path(__file__).with_name("results") / "train_rsl.md"
 EVAL_SEED = 10_000
