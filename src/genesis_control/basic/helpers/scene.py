@@ -18,6 +18,7 @@ def build_scene(  # noqa: PLR0913
     substeps: int = 1,
     collision: bool = True,
     enable_neutral_collision: bool = False,
+    enable_mujoco_compatibility: bool = True,
     integrator: gs.integrator = gs.integrator.implicitfast,
     gravity: tuple[float, float, float] = (0.0, 0.0, -9.81),
 ) -> tuple[gs.Scene, RigidEntity]:
@@ -27,7 +28,7 @@ def build_scene(  # noqa: PLR0913
         rigid_options=gs.options.RigidOptions(
             enable_collision=collision,
             enable_neutral_collision=enable_neutral_collision,
-            enable_mujoco_compatibility=True,
+            enable_mujoco_compatibility=enable_mujoco_compatibility,
             integrator=integrator,
         ),
         show_viewer=env.render_mode == "human",

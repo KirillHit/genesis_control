@@ -49,6 +49,7 @@ class Pusher(GenesisVecEnv):
             env_spacing,
             dt=self.dt,
             substeps=self.substeps,
+            enable_mujoco_compatibility=False,
             integrator=gs.integrator.Euler,
             gravity=(0.0, 0.0, 0.0),
         )
