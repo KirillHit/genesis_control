@@ -37,7 +37,7 @@ class Reacher(GenesisVecEnv):
         reset_noise_scale: float = 0.1,
         max_episode_steps: int = 50,
         render_mode: Literal["human"] | None = None,
-        env_spacing: tuple[float, float] = (2.2, 2.0),
+        env_spacing: tuple[float, float] = (2.0, 2.0),
     ) -> None:
         """Build the scene after the caller initializes Genesis."""
         validate_options(num_envs, max_episode_steps, reset_noise_scale, render_mode)

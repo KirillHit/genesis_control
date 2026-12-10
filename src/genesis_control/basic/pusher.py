@@ -48,6 +48,7 @@ class Pusher(GenesisVecEnv):
             "pusher_v5.xml",
             env_spacing,
             dt=self.dt,
+            floor_z=-0.325,
             substeps=self.substeps,
             enable_mujoco_compatibility=False,
             integrator=gs.integrator.Euler,

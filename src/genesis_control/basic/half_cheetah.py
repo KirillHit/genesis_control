@@ -48,6 +48,8 @@ class HalfCheetah(GenesisVecEnv):
             "half_cheetah.xml",
             env_spacing,
             dt=self.dt,
+            floor_z=0.0,
+            floor_tile_size=4 / 3,
             substeps=self.substeps,
             integrator=gs.integrator.Euler,
         )

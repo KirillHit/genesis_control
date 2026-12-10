@@ -51,6 +51,8 @@ class Hopper(GenesisVecEnv):
             "hopper.xml",
             env_spacing,
             dt=self.dt,
+            floor_z=0.0,
+            floor_tile_size=2 / 3,
             substeps=self.substeps,
         )
         self.device = self._scene.sim.steps.device

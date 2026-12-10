@@ -50,6 +50,8 @@ class Walker2d(GenesisVecEnv):
             "walker2d_v5.xml",
             env_spacing,
             dt=self.dt,
+            floor_z=0.0,
+            floor_tile_size=4 / 3,
             substeps=self.substeps,
         )
         self.device = self._scene.sim.steps.device

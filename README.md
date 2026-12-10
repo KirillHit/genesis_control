@@ -1,3 +1,5 @@
+![Ten Genesis Control environments in motion](https://raw.githubusercontent.com/KirillHit/genesis_control/assets/videos/overview.gif)
+
 # Genesis Control
 GPU-accelerated reinforcement learning environments for control and robotics, featuring classic benchmarks and custom tasks built on Genesis World
 

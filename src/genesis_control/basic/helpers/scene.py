@@ -3,6 +3,7 @@
 from importlib.resources import as_file, files
 
 import genesis as gs
+import numpy as np
 import torch
 from genesis.engine.entities import RigidEntity
 
@@ -15,6 +16,8 @@ def build_scene(  # noqa: PLR0913
     env_spacing: tuple[float, float],
     *,
     dt: float,
+    floor_z: float | None = None,
+    floor_tile_size: float | None = None,
     substeps: int = 1,
     collision: bool = True,
     enable_neutral_collision: bool = False,
@@ -36,8 +39,34 @@ def build_scene(  # noqa: PLR0913
     asset = files("genesis_control.basic").joinpath("assets", asset_name)
     with as_file(asset) as path:
         entity = scene.add_entity(gs.morphs.MJCF(file=str(path), default_armature=None))
+        if floor_z is not None:
+            _add_visual_floor(scene, z=floor_z, tile_size=floor_tile_size)
         scene.build(n_envs=env.num_envs, env_spacing=env_spacing)
     return scene, entity
+
+
+def _add_visual_floor(
+    scene: gs.Scene,
+    *,
+    z: float,
+    tile_size: float | None,
+) -> None:
+    texture = None
+    if tile_size is not None:
+        rows = np.arange(64) // 32
+        checker = ((rows[:, None] != rows) * 204).astype(np.uint8)
+        texture = gs.textures.ImageTexture(image_array=np.repeat(checker[..., None], 3, axis=2))
+    # The MJCF geom provides contacts. The native plane is drawn once for the batch.
+    scene.add_entity(
+        gs.morphs.Plane(
+            pos=(0.0, 0.0, z),
+            tile_size=(tile_size or 1.0,) * 2,
+            collision=False,
+        ),
+        surface=gs.surfaces.Default(
+            color=(0.5, 0.5, 0.5, 1.0) if texture is None else None, diffuse_texture=texture
+        ),
+    )
 
 
 def reset_rigid_state(

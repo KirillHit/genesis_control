@@ -56,6 +56,8 @@ class Swimmer(GenesisVecEnv):
             "swimmer.xml",
             env_spacing,
             dt=self.physics_dt,
+            floor_z=-0.1,
+            floor_tile_size=8 / 3,
             collision=False,
         )
         self.device = self._scene.sim.steps.device
