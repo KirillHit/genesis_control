@@ -46,15 +46,20 @@ at matched numbers of `env.step` calls.
 > retrained when switching between MuJoCo and Genesis. Differences in physics
 > affect episode rewards, so reward comparisons are meaningful within each simulator.
 
-**Blue** · MuJoCo × 32 &nbsp; **Orange** · Genesis × 32 &nbsp; **Green** · Genesis × 1,024
-
 <table width="100%">
+<tr>
+<td colspan="2">
+
+**Blue**&nbsp;·&nbsp;MuJoCo&nbsp;×&nbsp;32&nbsp;&nbsp;&nbsp;**Orange**&nbsp;·&nbsp;Genesis&nbsp;×&nbsp;32&nbsp;&nbsp;&nbsp;**Green**&nbsp;·&nbsp;Genesis&nbsp;×&nbsp;1,024
+
+</td>
+</tr>
 <tr>
 <td width="50%">
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 280, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Ant-v5"
@@ -70,7 +75,7 @@ xychart-beta
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 280, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Humanoid-v5"
@@ -88,7 +93,7 @@ xychart-beta
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 280, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "HalfCheetah-v5"
@@ -104,7 +109,7 @@ xychart-beta
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 280, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Hopper-v5"
