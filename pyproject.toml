@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "genesis-control"
-version = "0.1.0"
+version = "1.0.0"
 description = "GPU-accelerated reinforcement learning benchmarks for control and robotics built on Genesis World"
 readme = "README.md"
 authors = [{ name = "KirillHit" }]
