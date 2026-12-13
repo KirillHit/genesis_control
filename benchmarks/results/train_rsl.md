@@ -17,6 +17,10 @@ Each checkpoint is evaluated on 32 complete episodes. Best reward reports the
 highest mean across training seeds and the standard deviation at that checkpoint.
 Training seeds per configuration: 0, 1, 2, 3, 4.
 
+Train time is the mean elapsed time across the five runs, measured from the
+start of TensorBoard logging to the final checkpoint. Checkpoint evaluation
+runs afterward.
+
 The measurements were taken on systems with the following hardware.
 
 - Seeds 0 and 3, plus Reacher SAC, Swimmer and Walker2d for seed 4 — 11th Gen Intel(R) Core(TM) i5-11500 @ 2.70GHz, 15.5 GiB, NVIDIA GeForce RTX 4070 (11.6 GiB VRAM).
@@ -27,14 +31,14 @@ Run the benchmark with the [training script](../train_rsl.py).
 
 ## Ant-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 9,600,000 | 1643.30 ± 1083.01 |
-| PPO | Genesis | 32 | 9,600,000 | 989.10 ± 225.81 |
-| PPO | Genesis | 1,024 | 307,200,000 | 4392.23 ± 523.69 |
-| SAC | MuJoCo | 32 | 9,600,000 | 8701.88 ± 553.90 |
-| SAC | Genesis | 32 | 9,600,000 | 6145.77 ± 352.16 |
-| SAC | Genesis | 1,024 | 307,200,000 | 6519.39 ± 124.10 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 9,600,000 | 3,591.8 | 1643.30 ± 1083.01 |
+| PPO | Genesis | 32 | 9,600,000 | 3,337.6 | 989.10 ± 225.81 |
+| PPO | Genesis | 1,024 | 307,200,000 | 4,322.0 | 4392.23 ± 523.69 |
+| SAC | MuJoCo | 32 | 9,600,000 | 3,718.3 | 8701.88 ± 553.90 |
+| SAC | Genesis | 32 | 9,600,000 | 3,288.0 | 6145.77 ± 352.16 |
+| SAC | Genesis | 1,024 | 307,200,000 | 4,460.6 | 6519.39 ± 124.10 |
 
 <details>
 <summary>Learning curves</summary>
@@ -79,14 +83,14 @@ xychart-beta
 
 ## HalfCheetah-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 4,800,512 | 3067.21 ± 1042.17 |
-| PPO | Genesis | 32 | 4,800,512 | 2770.03 ± 1224.88 |
-| PPO | Genesis | 1,024 | 153,616,384 | 9579.24 ± 2286.54 |
-| SAC | MuJoCo | 32 | 4,800,512 | 3537.74 ± 1995.99 |
-| SAC | Genesis | 32 | 4,800,512 | 2528.16 ± 16.38 |
-| SAC | Genesis | 1,024 | 153,616,384 | 9279.56 ± 3387.76 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 4,800,512 | 796.4 | 3067.21 ± 1042.17 |
+| PPO | Genesis | 32 | 4,800,512 | 1,365.5 | 2770.03 ± 1224.88 |
+| PPO | Genesis | 1,024 | 153,616,384 | 1,513.1 | 9579.24 ± 2286.54 |
+| SAC | MuJoCo | 32 | 4,800,512 | 881.9 | 3537.74 ± 1995.99 |
+| SAC | Genesis | 32 | 4,800,512 | 1,443.9 | 2528.16 ± 16.38 |
+| SAC | Genesis | 1,024 | 153,616,384 | 1,582.9 | 9279.56 ± 3387.76 |
 
 <details>
 <summary>Learning curves</summary>
@@ -131,14 +135,14 @@ xychart-beta
 
 ## Hopper-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 4,800,512 | 2941.87 ± 770.55 |
-| PPO | Genesis | 32 | 4,800,512 | 2767.62 ± 471.24 |
-| PPO | Genesis | 1,024 | 153,616,384 | 2521.13 ± 857.96 |
-| SAC | MuJoCo | 32 | 4,800,512 | 1161.39 ± 76.58 |
-| SAC | Genesis | 32 | 4,800,512 | 1125.65 ± 88.02 |
-| SAC | Genesis | 1,024 | 153,616,384 | 1116.13 ± 133.05 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 4,800,512 | 1,103.8 | 2941.87 ± 770.55 |
+| PPO | Genesis | 32 | 4,800,512 | 1,222.1 | 2767.62 ± 471.24 |
+| PPO | Genesis | 1,024 | 153,616,384 | 1,451.5 | 2521.13 ± 857.96 |
+| SAC | MuJoCo | 32 | 4,800,512 | 1,196.7 | 1161.39 ± 76.58 |
+| SAC | Genesis | 32 | 4,800,512 | 1,331.2 | 1125.65 ± 88.02 |
+| SAC | Genesis | 1,024 | 153,616,384 | 1,554.8 | 1116.13 ± 133.05 |
 
 <details>
 <summary>Learning curves</summary>
@@ -183,14 +187,14 @@ xychart-beta
 
 ## Humanoid-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 3,200,000 | 4766.09 ± 1021.66 |
-| PPO | Genesis | 32 | 3,200,000 | 2959.34 ± 1196.00 |
-| PPO | Genesis | 1,024 | 102,400,000 | 11370.87 ± 131.05 |
-| SAC | MuJoCo | 32 | 3,200,000 | 8612.14 ± 121.53 |
-| SAC | Genesis | 32 | 3,200,000 | 8186.18 ± 232.73 |
-| SAC | Genesis | 1,024 | 102,400,000 | 8185.24 ± 177.72 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 3,200,000 | 1,641.1 | 4766.09 ± 1021.66 |
+| PPO | Genesis | 32 | 3,200,000 | 1,218.1 | 2959.34 ± 1196.00 |
+| PPO | Genesis | 1,024 | 102,400,000 | 1,752.5 | 11370.87 ± 131.05 |
+| SAC | MuJoCo | 32 | 3,200,000 | 1,581.7 | 8612.14 ± 121.53 |
+| SAC | Genesis | 32 | 3,200,000 | 1,268.6 | 8186.18 ± 232.73 |
+| SAC | Genesis | 1,024 | 102,400,000 | 1,909.1 | 8185.24 ± 177.72 |
 
 <details>
 <summary>Learning curves</summary>
@@ -235,14 +239,14 @@ xychart-beta
 
 ## HumanoidStandup-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 4,800,512 | 154873.32 ± 2329.97 |
-| PPO | Genesis | 32 | 4,800,512 | 147198.00 ± 7378.87 |
-| PPO | Genesis | 1,024 | 153,616,384 | 384751.58 ± 15103.89 |
-| SAC | MuJoCo | 32 | 4,800,512 | 402037.99 ± 347.87 |
-| SAC | Genesis | 32 | 4,800,512 | 401850.67 ± 420.98 |
-| SAC | Genesis | 1,024 | 153,616,384 | 409160.41 ± 785.93 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 4,800,512 | 3,481.6 | 154873.32 ± 2329.97 |
+| PPO | Genesis | 32 | 4,800,512 | 1,866.7 | 147198.00 ± 7378.87 |
+| PPO | Genesis | 1,024 | 153,616,384 | 2,466.0 | 384751.58 ± 15103.89 |
+| SAC | MuJoCo | 32 | 4,800,512 | 2,551.9 | 402037.99 ± 347.87 |
+| SAC | Genesis | 32 | 4,800,512 | 1,858.4 | 401850.67 ± 420.98 |
+| SAC | Genesis | 1,024 | 153,616,384 | 2,461.9 | 409160.41 ± 785.93 |
 
 <details>
 <summary>Learning curves</summary>
@@ -287,14 +291,14 @@ xychart-beta
 
 ## InvertedDoublePendulum-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 320,512 | 9015.60 ± 381.84 |
-| PPO | Genesis | 32 | 320,512 | 7715.44 ± 2000.91 |
-| PPO | Genesis | 1,024 | 10,256,384 | 8906.63 ± 383.51 |
-| SAC | MuJoCo | 32 | 320,512 | 9189.42 ± 340.79 |
-| SAC | Genesis | 32 | 320,512 | 9359.77 ± 0.08 |
-| SAC | Genesis | 1,024 | 10,256,384 | 9359.80 ± 0.03 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 320,512 | 59.4 | 9015.60 ± 381.84 |
+| PPO | Genesis | 32 | 320,512 | 80.4 | 7715.44 ± 2000.91 |
+| PPO | Genesis | 1,024 | 10,256,384 | 86.8 | 8906.63 ± 383.51 |
+| SAC | MuJoCo | 32 | 320,512 | 65.2 | 9189.42 ± 340.79 |
+| SAC | Genesis | 32 | 320,512 | 86.1 | 9359.77 ± 0.08 |
+| SAC | Genesis | 1,024 | 10,256,384 | 91.8 | 9359.80 ± 0.03 |
 
 <details>
 <summary>Learning curves</summary>
@@ -339,14 +343,14 @@ xychart-beta
 
 ## InvertedPendulum-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 160,768 | 1000.00 ± 0.00 |
-| PPO | Genesis | 32 | 160,768 | 1000.00 ± 0.00 |
-| PPO | Genesis | 1,024 | 5,144,576 | 1000.00 ± 0.00 |
-| SAC | MuJoCo | 32 | 160,768 | 1000.00 ± 0.00 |
-| SAC | Genesis | 32 | 160,768 | 1000.00 ± 0.00 |
-| SAC | Genesis | 1,024 | 5,144,576 | 1000.00 ± 0.00 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 160,768 | 22.5 | 1000.00 ± 0.00 |
+| PPO | Genesis | 32 | 160,768 | 27.1 | 1000.00 ± 0.00 |
+| PPO | Genesis | 1,024 | 5,144,576 | 29.8 | 1000.00 ± 0.00 |
+| SAC | MuJoCo | 32 | 160,768 | 25.8 | 1000.00 ± 0.00 |
+| SAC | Genesis | 32 | 160,768 | 31.1 | 1000.00 ± 0.00 |
+| SAC | Genesis | 1,024 | 5,144,576 | 34.1 | 1000.00 ± 0.00 |
 
 <details>
 <summary>Learning curves</summary>
@@ -391,14 +395,14 @@ xychart-beta
 
 ## Pusher-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 3,200,000 | -34.33 ± 4.15 |
-| PPO | Genesis | 32 | 3,200,000 | -33.16 ± 3.71 |
-| PPO | Genesis | 1,024 | 102,400,000 | -21.05 ± 0.58 |
-| SAC | MuJoCo | 32 | 3,200,000 | -20.13 ± 0.16 |
-| SAC | Genesis | 32 | 3,200,000 | -19.45 ± 0.05 |
-| SAC | Genesis | 1,024 | 102,400,000 | -19.30 ± 0.05 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 3,200,000 | 703.4 | -34.33 ± 4.15 |
+| PPO | Genesis | 32 | 3,200,000 | 880.2 | -33.16 ± 3.71 |
+| PPO | Genesis | 1,024 | 102,400,000 | 997.1 | -21.05 ± 0.58 |
+| SAC | MuJoCo | 32 | 3,200,000 | 880.8 | -20.13 ± 0.16 |
+| SAC | Genesis | 32 | 3,200,000 | 955.0 | -19.45 ± 0.05 |
+| SAC | Genesis | 1,024 | 102,400,000 | 1,065.6 | -19.30 ± 0.05 |
 
 <details>
 <summary>Learning curves</summary>
@@ -443,14 +447,14 @@ xychart-beta
 
 ## Reacher-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 3,200,000 | -4.72 ± 0.38 |
-| PPO | Genesis | 32 | 3,200,000 | -6.11 ± 0.76 |
-| PPO | Genesis | 1,024 | 102,400,000 | -3.86 ± 0.07 |
-| SAC | MuJoCo | 32 | 3,200,000 | -3.57 ± 0.01 |
-| SAC | Genesis | 32 | 3,200,000 | -3.70 ± 0.02 |
-| SAC | Genesis | 1,024 | 102,400,000 | -3.68 ± 0.01 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 3,200,000 | 507.7 | -4.72 ± 0.38 |
+| PPO | Genesis | 32 | 3,200,000 | 577.7 | -6.11 ± 0.76 |
+| PPO | Genesis | 1,024 | 102,400,000 | 776.3 | -3.86 ± 0.07 |
+| SAC | MuJoCo | 32 | 3,200,000 | 600.4 | -3.57 ± 0.01 |
+| SAC | Genesis | 32 | 3,200,000 | 677.6 | -3.70 ± 0.02 |
+| SAC | Genesis | 1,024 | 102,400,000 | 727.4 | -3.68 ± 0.01 |
 
 <details>
 <summary>Learning curves</summary>
@@ -495,14 +499,14 @@ xychart-beta
 
 ## Swimmer-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 6,406,144 | 274.61 ± 95.37 |
-| PPO | Genesis | 32 | 6,406,144 | 364.56 ± 0.49 |
-| PPO | Genesis | 1,024 | 204,996,608 | 360.54 ± 0.58 |
-| SAC | MuJoCo | 32 | 6,406,144 | 112.95 ± 1.36 |
-| SAC | Genesis | 32 | 6,406,144 | 109.15 ± 1.05 |
-| SAC | Genesis | 1,024 | 204,996,608 | 61.25 ± 25.86 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 6,406,144 | 789.3 | 274.61 ± 95.37 |
+| PPO | Genesis | 32 | 6,406,144 | 2,219.7 | 364.56 ± 0.49 |
+| PPO | Genesis | 1,024 | 204,996,608 | 2,409.7 | 360.54 ± 0.58 |
+| SAC | MuJoCo | 32 | 6,406,144 | 882.7 | 112.95 ± 1.36 |
+| SAC | Genesis | 32 | 6,406,144 | 2,380.1 | 109.15 ± 1.05 |
+| SAC | Genesis | 1,024 | 204,996,608 | 2,483.4 | 61.25 ± 25.86 |
 
 <details>
 <summary>Learning curves</summary>
@@ -547,14 +551,14 @@ xychart-beta
 
 ## Walker2d-v5
 
-| Algorithm | Simulator | Parallel envs | Transitions | Best reward |
-| --- | --- | ---: | ---: | ---: |
-| PPO | MuJoCo | 32 | 9,600,000 | 3739.19 ± 341.61 |
-| PPO | Genesis | 32 | 9,600,000 | 3728.59 ± 1087.14 |
-| PPO | Genesis | 1,024 | 307,200,000 | 9816.05 ± 923.71 |
-| SAC | MuJoCo | 32 | 9,600,000 | 5389.15 ± 2087.33 |
-| SAC | Genesis | 32 | 9,600,000 | 7355.61 ± 2812.18 |
-| SAC | Genesis | 1,024 | 307,200,000 | 6771.81 ± 1750.33 |
+| Algorithm | Simulator | Parallel envs | Transitions | Train time (s) | Best reward |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PPO | MuJoCo | 32 | 9,600,000 | 2,478.8 | 3739.19 ± 341.61 |
+| PPO | Genesis | 32 | 9,600,000 | 2,594.6 | 3728.59 ± 1087.14 |
+| PPO | Genesis | 1,024 | 307,200,000 | 3,071.7 | 9816.05 ± 923.71 |
+| SAC | MuJoCo | 32 | 9,600,000 | 2,622.4 | 5389.15 ± 2087.33 |
+| SAC | Genesis | 32 | 9,600,000 | 2,792.4 | 7355.61 ± 2812.18 |
+| SAC | Genesis | 1,024 | 307,200,000 | 3,231.2 | 6771.81 ± 1750.33 |
 
 <details>
 <summary>Learning curves</summary>

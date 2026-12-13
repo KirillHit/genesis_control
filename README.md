@@ -124,7 +124,7 @@ xychart-beta
 
 - **All 11 Genesis tasks learned with PPO or SAC.** MuJoCo provides a reference for the reward scale on each task. Policies are evaluated in the simulator where they trained.
 - **Larger Genesis batches helped PPO on 8 of 11 tasks.** At the same vector-step budget, peak mean reward rose from 989 to 4,392 on Ant and from 2,959 to 11,371 on Humanoid. On Hopper, the larger batch reached a lower peak mean reward.
-- **The larger batch collects 32× more transitions per call.** The curves show reward as a function of simulator calls. The throughput benchmark above reports transitions per second.
+- **Genesis collected 32× more transitions with 1,024 environments than with 32** at the same number of `env.step()` calls. Across the 11 tasks, the median increase in full training time was **18% for PPO** and **12% for SAC**.
 
 [Full RSL-RL benchmark results](benchmarks/results/train_rsl.md)
 
