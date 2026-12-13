@@ -46,20 +46,14 @@ at matched numbers of `env.step` calls.
 > retrained when switching between MuJoCo and Genesis. Differences in physics
 > affect episode rewards, so reward comparisons are meaningful within each simulator.
 
-<table width="100%">
-<tr>
-<td colspan="2">
+<table><tr><td>
 
-**Blue**&nbsp;·&nbsp;MuJoCo&nbsp;×&nbsp;32&nbsp;&nbsp;&nbsp;**Orange**&nbsp;·&nbsp;Genesis&nbsp;×&nbsp;32&nbsp;&nbsp;&nbsp;**Green**&nbsp;·&nbsp;Genesis&nbsp;×&nbsp;1,024
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+**Lines:** blue = MuJoCo x 32, orange = Genesis x 32, green = Genesis x 1,024.
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Ant-v5"
@@ -70,12 +64,14 @@ xychart-beta
     line [924.35, 2295.20, 3715.89, 4236.00, 4275.37, 4302.62, 4392.23, 4063.95, 4040.36, 3818.55, 3761.56, 3486.65, 3553.57, 3563.49, 3444.10, 3222.14, 3374.83, 3121.86, 3331.25, 3436.10, 3473.65]
 ```
 
-</td>
-<td width="50%">
+</td><td>
+
+
+**Lines:** blue = MuJoCo x 32, orange = Genesis x 32, green = Genesis x 1,024.
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Humanoid-v5"
@@ -86,14 +82,16 @@ xychart-beta
     line [170.49, 1084.51, 6043.80, 7743.55, 8921.72, 9458.59, 9426.86, 10035.41, 9890.27, 10181.88, 10407.19, 10636.69, 10760.56, 10562.24, 10860.06, 10593.66, 11134.87, 11129.91, 11370.87, 11262.55, 11084.31]
 ```
 
-</td>
-</tr>
-<tr>
-<td width="50%">
+</td></tr></table>
+
+<table><tr><td>
+
+
+**Lines:** blue = MuJoCo x 32, orange = Genesis x 32, green = Genesis x 1,024.
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "HalfCheetah-v5"
@@ -104,12 +102,14 @@ xychart-beta
     line [-1.67, 3120.74, 5309.91, 6188.93, 6893.01, 6641.18, 7512.30, 7797.63, 8108.31, 8426.19, 8334.54, 8694.42, 8983.40, 9094.78, 9151.16, 9222.61, 9359.34, 9526.54, 9411.51, 9449.38, 9579.24]
 ```
 
-</td>
-<td width="50%">
+</td><td>
+
+
+**Lines:** blue = MuJoCo x 32, orange = Genesis x 32, green = Genesis x 1,024.
 
 ```mermaid
 ---
-config: {"xyChart": {"width": 500, "height": 300, "xAxis": {"labelFontSize": 9}}, "themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
+config: {"themeVariables": {"xyChart": {"plotColorPalette": "#1d70b8, #d97706, #16835d"}}}
 ---
 xychart-beta
     title "Hopper-v5"
@@ -120,9 +120,7 @@ xychart-beta
     line [50.92, 2521.13, 1821.08, 1955.57, 1929.80, 1924.79, 1826.18, 1749.67, 1731.23, 1737.96, 1639.27, 1660.78, 1607.19, 1673.37, 1636.16, 1647.63, 1696.31, 1681.45, 1608.62, 1620.66, 1580.66]
 ```
 
-</td>
-</tr>
-</table>
+</td></tr></table>
 
 - **All 11 Genesis tasks learned with PPO or SAC.** MuJoCo provides a reference for the reward scale on each task. Policies are evaluated in the simulator where they trained.
 - **Larger Genesis batches helped PPO on 8 of 11 tasks.** At the same vector-step budget, peak mean reward rose from 989 to 4,392 on Ant and from 2,959 to 11,371 on Humanoid. On Hopper, the larger batch reached a lower peak mean reward.
