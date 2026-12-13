@@ -8,8 +8,8 @@ the highest sampled video memory usage for GPU runs, including other processes.
 Genesis throughput is measured with `performance_mode=True` and
 `use_deterministic_algorithms=True`.
 
-Isaac Lab uses the matching Genesis physics timestep, number of substeps per
-action, and episode time limit.
+In Isaac Lab, Newton runs with the MuJoCo Warp solver. The physics timestep, number of
+substeps per action, and episode time limit match Genesis.
 
 The measurements were taken on a system with the following hardware.
 

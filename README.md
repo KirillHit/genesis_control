@@ -12,7 +12,7 @@ GPU-accelerated environments for reinforcement learning research in control and 
 <details>
 <summary><strong>Performance</strong></summary>
 
-The [throughput benchmark](benchmarks/throughput.py) measures environment transitions per second. The chart compares Genesis (blue) and Isaac Lab with Newton (green) on GPU against synchronous MuJoCo on CPU. Each line shows the median throughput ratio across Ant, Humanoid, and InvertedPendulum at matched batch sizes.
+The [throughput benchmark](benchmarks/throughput.py) measures environment transitions per second. The chart compares Genesis (blue) and Isaac Lab with Newton (green) on GPU against synchronous MuJoCo on CPU. In Isaac Lab, Newton runs with the MuJoCo Warp solver. Each line shows the median throughput ratio across Ant, Humanoid, and InvertedPendulum at matched batch sizes.
 
 ```mermaid
 ---
