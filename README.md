@@ -42,16 +42,15 @@ The [RSL-RL training benchmark](benchmarks/train_rsl.py) trains PPO and SAC on
 all 11 Gymnasium MuJoCo tasks ported to Genesis Control. The PPO curves below show mean episode reward across five seeds
 at matched numbers of `env.step` calls.
 
-> [!NOTE]
-> Trained policies are specific to their simulator and should be
+> **Note:** Trained policies are specific to their simulator and should be
 > retrained when switching between MuJoCo and Genesis. Differences in physics
 > affect episode rewards, so reward comparisons are meaningful within each simulator.
 
 **Blue** · MuJoCo × 32 &nbsp; **Orange** · Genesis × 32 &nbsp; **Green** · Genesis × 1,024
 
-<table>
+<table width="100%">
 <tr>
-<td>
+<td width="50%">
 
 ```mermaid
 ---
@@ -67,7 +66,7 @@ xychart-beta
 ```
 
 </td>
-<td>
+<td width="50%">
 
 ```mermaid
 ---
@@ -85,7 +84,7 @@ xychart-beta
 </td>
 </tr>
 <tr>
-<td>
+<td width="50%">
 
 ```mermaid
 ---
@@ -101,7 +100,7 @@ xychart-beta
 ```
 
 </td>
-<td>
+<td width="50%">
 
 ```mermaid
 ---
